@@ -1,0 +1,80 @@
+class_name Product
+extends Control
+
+const ProductsClass = preload("res://resources/products/products.gd")
+
+signal selected(product: Product)
+
+var product_id: String = ""
+var data: ProductData
+var is_locked: bool = false
+var grid_pos: Vector2i = Vector2i.ZERO
+var layer: int = 0
+
+@onready var panel: Panel = $Panel
+@onready var label: Label = $Panel/Label
+@onready var lock_overlay: ColorRect = $Panel/LockOverlay
+
+var _style: StyleBoxFlat
+
+func _ready() -> void:
+	_style = StyleBoxFlat.new()
+	_style.set_corner_radius_all(16)
+	_style.border_width_left = 3
+	_style.border_width_top = 3
+	_style.border_width_right = 3
+	_style.border_width_bottom = 3
+	_style.border_color = Color(0.2, 0.2, 0.2, 0.4)
+	panel.add_theme_stylebox_override("panel", _style)
+	
+	gui_input.connect(_on_gui_input)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	custom_minimum_size = Vector2(80, 80)
+
+func setup(id: String, locked: bool = false, pos: Vector2i = Vector2i.ZERO, p_layer: int = 0) -> void:
+	product_id = id
+	data = ProductsClass.get_product(id)
+	is_locked = locked
+	grid_pos = pos
+	layer = p_layer
+	_update_visuals()
+
+func _update_visuals() -> void:
+	if data == null:
+		return
+	_style.bg_color = data.color
+	label.text = data.emoji
+	label.add_theme_font_size_override("font_size", 36)
+	lock_overlay.visible = is_locked
+	modulate = Color(0.7, 0.7, 0.7, 1.0) if is_locked else Color.WHITE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if is_locked else Control.MOUSE_FILTER_STOP
+
+func unlock() -> void:
+	is_locked = false
+	_update_visuals()
+
+func _on_gui_input(event: InputEvent) -> void:
+	if is_locked:
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		_press_effect()
+		selected.emit(self)
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_press_effect()
+		selected.emit(self)
+
+func _press_effect() -> void:
+	var tw = create_tween()
+	tw.tween_property(self, "scale", Vector2(1.15, 1.15), 0.08)
+	tw.tween_property(self, "scale", Vector2(1.0, 1.0), 0.08)
+
+func play_match_animation(callback: Callable = Callable()) -> void:
+	var tw = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(self, "scale", Vector2(1.3, 1.3), 0.15)
+	tw.tween_property(self, "modulate:a", 0.0, 0.25)
+	tw.chain().tween_callback(func():
+		if callback.is_valid():
+			callback.call()
+		queue_free()
+	)
