@@ -17,7 +17,9 @@ var layer: int = 0
 
 var _style: StyleBoxFlat
 
-func _ready() -> void:
+func _ensure_style() -> void:
+	if _style != null:
+		return
 	_style = StyleBoxFlat.new()
 	_style.set_corner_radius_all(16)
 	_style.border_width_left = 3
@@ -25,11 +27,18 @@ func _ready() -> void:
 	_style.border_width_right = 3
 	_style.border_width_bottom = 3
 	_style.border_color = Color(0.2, 0.2, 0.2, 0.4)
+	if is_node_ready() and panel != null:
+		panel.add_theme_stylebox_override("panel", _style)
+
+func _ready() -> void:
+	_ensure_style()
 	panel.add_theme_stylebox_override("panel", _style)
 	
 	gui_input.connect(_on_gui_input)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = Vector2(80, 80)
+	if data != null:
+		_update_visuals()
 
 func setup(id: String, locked: bool = false, pos: Vector2i = Vector2i.ZERO, p_layer: int = 0) -> void:
 	product_id = id
@@ -42,7 +51,10 @@ func setup(id: String, locked: bool = false, pos: Vector2i = Vector2i.ZERO, p_la
 func _update_visuals() -> void:
 	if data == null:
 		return
+	_ensure_style()
 	_style.bg_color = data.color
+	if not is_node_ready():
+		return
 	label.text = data.emoji
 	label.add_theme_font_size_override("font_size", 36)
 	lock_overlay.visible = is_locked

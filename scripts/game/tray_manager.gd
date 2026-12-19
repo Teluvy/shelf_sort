@@ -29,6 +29,7 @@ func _ready() -> void:
 		slots_container.add_child(slot)
 
 func can_add() -> bool:
+	_prune_invalid_slots()
 	return slots.size() < MAX_SLOTS
 
 func add_by_id(product_id: String) -> bool:
@@ -36,7 +37,6 @@ func add_by_id(product_id: String) -> bool:
 		return false
 	
 	var tray_product: Product = ProductScene.instantiate()
-	tray_product.setup(product_id, false)
 	tray_product.custom_minimum_size = Vector2(66, 66)
 	tray_product.size = Vector2(66, 66)
 	tray_product.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -49,6 +49,8 @@ func add_by_id(product_id: String) -> bool:
 		slot_node.add_child(tray_product)
 		tray_product.position = Vector2(3, 3)
 	
+	tray_product.setup(product_id, false)
+	
 	slots.append(tray_product)
 	history.append(product_id)
 	
@@ -56,9 +58,19 @@ func add_by_id(product_id: String) -> bool:
 	_check_matches()
 	return true
 
+func _prune_invalid_slots() -> void:
+	var valid: Array[Product] = []
+	for p in slots:
+		if is_instance_valid(p) and not p.is_queued_for_deletion():
+			valid.append(p)
+	slots = valid
+
 func _check_matches() -> void:
+	_prune_invalid_slots()
 	var counts: Dictionary = {}
 	for p in slots:
+		if not is_instance_valid(p) or p.is_queued_for_deletion():
+			continue
 		if not counts.has(p.product_id):
 			counts[p.product_id] = []
 		counts[p.product_id].append(p)
@@ -73,9 +85,12 @@ func _check_matches() -> void:
 		_remove_match(matched_id)
 
 func _remove_match(type_id: String) -> void:
+	_prune_invalid_slots()
 	var to_remove: Array[Product] = []
 	var removed = 0
 	for p in slots:
+		if not is_instance_valid(p) or p.is_queued_for_deletion():
+			continue
 		if p.product_id == type_id and removed < 3:
 			to_remove.append(p)
 			removed += 1
@@ -87,7 +102,14 @@ func _remove_match(type_id: String) -> void:
 			if history[i] == type_id:
 				history.remove_at(i)
 				break
-		p.play_match_animation()
+		if is_instance_valid(p):
+			# Отцепляем от слота перед анимацией, чтобы _rebuild_visuals() не задел узел
+			if p.get_parent():
+				var global_pos := p.global_position
+				p.get_parent().remove_child(p)
+				add_child(p)
+				p.global_position = global_pos
+			p.play_match_animation()
 	
 	_rebuild_visuals()
 	match_made.emit(type_id)
@@ -97,21 +119,25 @@ func _remove_match(type_id: String) -> void:
 		tray_full.emit()
 
 func _rebuild_visuals() -> void:
+	_prune_invalid_slots()
 	for i in range(slots_container.get_child_count()):
 		var slot = slots_container.get_child(i)
 		for c in slot.get_children():
-			c.queue_free()
+			if not (c is Product and c in slots):
+				c.queue_free()
 	
 	for i in range(slots.size()):
 		var p = slots[i]
-		if is_instance_valid(p):
-			if p.get_parent():
-				p.get_parent().remove_child(p)
+		if is_instance_valid(p) and not p.is_queued_for_deletion():
 			var slot_node = slots_container.get_child(i)
-			slot_node.add_child(p)
+			if p.get_parent() != slot_node:
+				if p.get_parent():
+					p.get_parent().remove_child(p)
+				slot_node.add_child(p)
 			p.position = Vector2(3, 3)
 
 func undo_last() -> String:
+	_prune_invalid_slots()
 	if history.is_empty() or slots.is_empty():
 		return ""
 	var id = history.pop_back()
@@ -122,9 +148,11 @@ func undo_last() -> String:
 	return id
 
 func is_full() -> bool:
+	_prune_invalid_slots()
 	return slots.size() >= MAX_SLOTS
 
 func is_empty() -> bool:
+	_prune_invalid_slots()
 	return slots.is_empty()
 
 func clear() -> void:
