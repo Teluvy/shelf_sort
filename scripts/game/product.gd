@@ -10,6 +10,8 @@ var data: ProductData
 var is_locked: bool = false
 var grid_pos: Vector2i = Vector2i.ZERO
 var layer: int = 0
+var blockers: Array = []
+var is_available: bool = true
 
 @onready var panel: Panel = $Panel
 @onready var label: Label = $Panel/Label
@@ -32,8 +34,8 @@ func _ensure_style() -> void:
 
 func _ready() -> void:
 	_ensure_style()
-	panel.add_theme_stylebox_override("panel", _style)
-	
+	if panel:
+		panel.add_theme_stylebox_override("panel", _style)
 	gui_input.connect(_on_gui_input)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	custom_minimum_size = Vector2(80, 80)
@@ -44,8 +46,24 @@ func setup(id: String, locked: bool = false, pos: Vector2i = Vector2i.ZERO, p_la
 	product_id = id
 	data = ProductsClass.get_product(id)
 	is_locked = locked
+	is_available = not locked
 	grid_pos = pos
 	layer = p_layer
+	blockers.clear()
+	_update_visuals()
+
+func set_blockers(list: Array) -> void:
+	blockers = list
+	recalc_availability()
+
+func recalc_availability() -> void:
+	var blocked := false
+	for b in blockers:
+		if is_instance_valid(b) and not b.is_queued_for_deletion():
+			blocked = true
+			break
+	is_locked = blocked
+	is_available = not blocked
 	_update_visuals()
 
 func _update_visuals() -> void:
@@ -55,18 +73,28 @@ func _update_visuals() -> void:
 	_style.bg_color = data.color
 	if not is_node_ready():
 		return
-	label.text = data.emoji
-	label.add_theme_font_size_override("font_size", 36)
-	lock_overlay.visible = is_locked
-	modulate = Color(0.7, 0.7, 0.7, 1.0) if is_locked else Color.WHITE
-	mouse_filter = Control.MOUSE_FILTER_IGNORE if is_locked else Control.MOUSE_FILTER_STOP
+	if label:
+		label.text = data.emoji
+		label.add_theme_font_size_override("font_size", 36)
+	if lock_overlay:
+		lock_overlay.visible = is_locked
+		# Более заметная затемнённость + иконка замка через цвет
+		if is_locked:
+			lock_overlay.color = Color(0.05, 0.05, 0.1, 0.55)
+	if is_locked:
+		modulate = Color(0.55, 0.55, 0.6, 1.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	else:
+		modulate = Color.WHITE
+		mouse_filter = Control.MOUSE_FILTER_STOP
 
 func unlock() -> void:
 	is_locked = false
+	is_available = true
 	_update_visuals()
 
 func _on_gui_input(event: InputEvent) -> void:
-	if is_locked:
+	if is_locked or not is_available:
 		return
 	if event is InputEventScreenTouch and event.pressed:
 		_press_effect()

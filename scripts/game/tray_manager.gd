@@ -35,12 +35,12 @@ func can_add() -> bool:
 func add_by_id(product_id: String) -> bool:
 	if not can_add():
 		return false
-	
+
 	var tray_product: Product = ProductScene.instantiate()
 	tray_product.custom_minimum_size = Vector2(66, 66)
 	tray_product.size = Vector2(66, 66)
 	tray_product.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	
+
 	var slot_idx = slots.size()
 	if slot_idx < slots_container.get_child_count():
 		var slot_node = slots_container.get_child(slot_idx)
@@ -48,12 +48,12 @@ func add_by_id(product_id: String) -> bool:
 			c.queue_free()
 		slot_node.add_child(tray_product)
 		tray_product.position = Vector2(3, 3)
-	
+
 	tray_product.setup(product_id, false)
-	
+
 	slots.append(tray_product)
 	history.append(product_id)
-	
+
 	product_added.emit()
 	_check_matches()
 	return true
@@ -74,13 +74,13 @@ func _check_matches() -> void:
 		if not counts.has(p.product_id):
 			counts[p.product_id] = []
 		counts[p.product_id].append(p)
-	
+
 	var matched_id = ""
 	for type_id in counts:
 		if counts[type_id].size() >= 3:
 			matched_id = type_id
 			break
-	
+
 	if matched_id != "":
 		_remove_match(matched_id)
 
@@ -94,27 +94,26 @@ func _remove_match(type_id: String) -> void:
 		if p.product_id == type_id and removed < 3:
 			to_remove.append(p)
 			removed += 1
-	
+
 	for p in to_remove:
 		slots.erase(p)
-		# also remove from history the last occurrences
 		for i in range(history.size() - 1, -1, -1):
 			if history[i] == type_id:
 				history.remove_at(i)
 				break
 		if is_instance_valid(p):
-			# Отцепляем от слота перед анимацией, чтобы _rebuild_visuals() не задел узел
+			# Отцепляем от слота перед анимацией
 			if p.get_parent():
 				var global_pos := p.global_position
 				p.get_parent().remove_child(p)
 				add_child(p)
 				p.global_position = global_pos
 			p.play_match_animation()
-	
+
 	_rebuild_visuals()
 	match_made.emit(type_id)
 	AudioManager.play_match()
-	
+
 	if slots.size() >= MAX_SLOTS:
 		tray_full.emit()
 
@@ -125,7 +124,7 @@ func _rebuild_visuals() -> void:
 		for c in slot.get_children():
 			if not (c is Product and c in slots):
 				c.queue_free()
-	
+
 	for i in range(slots.size()):
 		var p = slots[i]
 		if is_instance_valid(p) and not p.is_queued_for_deletion():
@@ -154,6 +153,10 @@ func is_full() -> bool:
 func is_empty() -> bool:
 	_prune_invalid_slots()
 	return slots.is_empty()
+
+func get_occupied_count() -> int:
+	_prune_invalid_slots()
+	return slots.size()
 
 func clear() -> void:
 	for p in slots:

@@ -2,16 +2,36 @@ class_name LevelData
 extends Resource
 
 @export var level_id: int = 1
-@export var product_ids: Array[String] = []  # flat list, multiples of 3
-@export var layers: Array = []  # Array of Arrays of product indices or ids for multi-layer
+@export var product_ids: Array[String] = []
+@export var layers: Array[int] = []
+@export var blockers_map: Array = []
 @export var columns: int = 4
 @export var rows: int = 4
+@export var time_limit: float = 0.0
 
-# Simple representation: list of product type ids. Layout is generated.
-# For layers we use a simple approach: some products start locked (covered).
-
-func _init(p_id: int = 1, p_products: Array[String] = [], p_cols: int = 4) -> void:
+func _init(
+	p_id: int = 1,
+	p_products: Array = [],
+	p_cols: int = 4,
+	p_layers: Array = [],
+	p_blockers: Array = [],
+	p_time: float = 0.0
+) -> void:
 	level_id = p_id
-	product_ids = p_products
+	product_ids.clear()
+	for x in p_products:
+		product_ids.append(str(x))
 	columns = p_cols
-	rows = ceili(float(product_ids.size()) / columns)
+	rows = ceili(float(maxi(1, product_ids.size())) / float(maxi(1, columns)))
+	layers.clear()
+	for x in p_layers:
+		layers.append(int(x))
+	blockers_map = p_blockers.duplicate(true)
+	time_limit = p_time
+	ensure_layers()
+
+func ensure_layers() -> void:
+	while layers.size() < product_ids.size():
+		layers.append(0)
+	while blockers_map.size() < product_ids.size():
+		blockers_map.append([])

@@ -1,8 +1,8 @@
-[gd_scene format=3 uid="uid://main"]
+[gd_scene load_steps=2 format=3 uid="uid://main"]
 
-[ext_resource type="Script" uid="uid://dkcfgjtsnheg3" path="res://scripts/core/bootstrap.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/bootstrap.gd" id="1"]
 
-[node name="Main" type="Node" unique_id=1211150229]
+[node name="Main" type="Node"]
 
-[node name="Bootstrap" type="Node" parent="." unique_id=66097764]
+[node name="Bootstrap" type="Node" parent="."]
 script = ExtResource("1")

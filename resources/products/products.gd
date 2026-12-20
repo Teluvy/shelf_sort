@@ -18,6 +18,12 @@ static func _register_all() -> void:
 	_add("can", "Консервы", Color("#A9A9A9"), "🥫")
 	_add("egg", "Яйца", Color("#FFFACD"), "🥚")
 	_add("tomato", "Помидор", Color("#FF4500"), "🍅")
+	_add("carrot", "Морковь", Color("#FF8C00"), "🥕")
+	_add("grape", "Виноград", Color("#9370DB"), "🍇")
+	_add("fish", "Рыба", Color("#87CEEB"), "🐟")
+	_add("meat", "Мясо", Color("#CD5C5C"), "🥩")
+	_add("pepper", "Перец", Color("#32CD32"), "🫑")
+	_add("onion", "Лук", Color("#DDA0DD"), "🧅")
 
 static func _add(id: String, name: String, color: Color, emoji: String) -> void:
 	var data := ProductData.new(id, name, color, emoji)
@@ -33,5 +39,5 @@ static func get_all_ids() -> Array[String]:
 		_register_all()
 	var ids: Array[String] = []
 	for k in catalog.keys():
-		ids.append(k)
+		ids.append(str(k))
 	return ids

@@ -29,33 +29,39 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="Header" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
 [node name="LevelLabel" type="Label" parent="VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 text = "Уровень 1"
 horizontal_alignment = 1
 
+[node name="TimerLabel" type="Label" parent="VBox/Header"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "⏱ 2:00"
+
 [node name="CoinsLabel" type="Label" parent="VBox/Header"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 22
 text = "⭐ 100"
 
 [node name="PauseButton" type="Button" parent="VBox/Header"]
-custom_minimum_size = Vector2(60, 50)
+custom_minimum_size = Vector2(56, 48)
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 text = "⏸"
 
 [node name="StatusLabel" type="Label" parent="VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 theme_override_colors/font_color = Color(0.2, 0.5, 0.3, 1)
 text = ""
 horizontal_alignment = 1
@@ -63,8 +69,8 @@ horizontal_alignment = 1
 [node name="BoardArea" type="MarginContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
 
 [node name="Board" type="Control" parent="VBox/BoardArea"]
 layout_mode = 2
@@ -74,10 +80,10 @@ script = ExtResource("2")
 
 [node name="TrayArea" type="MarginContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_bottom = 4
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_bottom = 2
 
 [node name="Tray" type="VBoxContainer" parent="VBox/TrayArea"]
 layout_mode = 2
@@ -85,34 +91,34 @@ script = ExtResource("3")
 
 [node name="TrayTitle" type="Label" parent="VBox/TrayArea/Tray"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Зона сортировки"
+theme_override_font_sizes/font_size = 16
+text = "Зона сортировки  0 / 7"
 horizontal_alignment = 1
 
 [node name="SlotsContainer" type="HBoxContainer" parent="VBox/TrayArea/Tray"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="Controls" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 24
+theme_override_constants/separation = 20
 
 [node name="UndoButton" type="Button" parent="VBox/Controls"]
-custom_minimum_size = Vector2(160, 56)
+custom_minimum_size = Vector2(150, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "↶ Отмена"
 
 [node name="HintButton" type="Button" parent="VBox/Controls"]
-custom_minimum_size = Vector2(180, 56)
+custom_minimum_size = Vector2(170, 52)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 18
 text = "💡 Подсказка"
 
 [node name="BottomSpacer" type="Control" parent="VBox"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
 [node name="WinPanel" type="Panel" parent="."]
@@ -198,9 +204,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -160.0
-offset_top = -120.0
+offset_top = -140.0
 offset_right = 160.0
-offset_bottom = 120.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 16
@@ -209,6 +215,12 @@ theme_override_constants/separation = 16
 layout_mode = 2
 theme_override_font_sizes/font_size = 36
 text = "Поражение 😢"
+horizontal_alignment = 1
+
+[node name="ReasonLabel" type="Label" parent="LosePanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Зона заполнена"
 horizontal_alignment = 1
 
 [node name="RetryButton" type="Button" parent="LosePanel/VBox"]
