@@ -80,7 +80,8 @@ func _build_multiples(types: Array[String], total: int) -> Array[String]:
 			break
 	return products
 
-## cover_ratio: доля товаров на нижних слоях (0 = всё открыто)
+## cover_ratio: доля товаров, которые должны находиться под другими товарами.
+## Товары с одинаковой координатой образуют настоящую визуальную стопку.
 func _make_level(
 	level_id: int,
 	types: Array[String],
@@ -89,79 +90,60 @@ func _make_level(
 	cover_ratio: float,
 	time_limit: float
 ) -> LevelData:
-	var products := _build_multiples(types, total)
-	products.shuffle()
-	var n = products.size()
-	var rows = ceili(float(n) / float(cols))
+	var product_ids := _build_multiples(types, total)
+	product_ids.shuffle()
+	var count := product_ids.size()
 
 	var layers: Array[int] = []
+	var positions: Array[Vector2i] = []
 	var blockers_map: Array = []
-	for i in range(n):
+	for i in range(count):
 		layers.append(0)
+		positions.append(Vector2i(i % cols, int(i / cols)))
 		blockers_map.append([])
 
-	if cover_ratio <= 0.0:
-		return LevelDataScript.new(level_id, products, cols, layers, blockers_map, time_limit)
+	if cover_ratio <= 0.0 or count <= 0:
+		return LevelDataScript.new(level_id, product_ids, cols, layers, blockers_map, time_limit, positions)
 
-	# Раскладываем товары по сетке, часть клеток получает 2–3 товара (стек)
-	# Индексы 0..n-1 соответствуют позициям; для стека используем одни и те же (col,row)
-	# Алгоритм: выбираем cover_ratio клеток, на которые кладём «нижний» товар,
-	# а «верхний» (из top) его блокирует.
+	# Число независимых верхних стопок. Остальные товары будут уложены
+	# под ними по тем же координатам, а не в соседние клетки сетки.
+	var top_count := int(float(count) * (1.0 - cover_ratio))
+	top_count = clampi(top_count, mini(6, count), maxi(1, count - 1))
 
-	var top_count = int(n * (1.0 - cover_ratio))
-	top_count = clampi(top_count, 6, n - 3)
+	# Для каждой координаты запоминаем последний (самый верхний на данный
+	# момент) товар. Следующий товар в этой стопке будет заблокирован им.
+	var last_at_cell: Dictionary = {}
+	for i in range(top_count):
+		last_at_cell[positions[i]] = i
 
-	# Товары с индексом >= top_count — нижний слой
-	for i in range(top_count, n):
+	var deep_start := count
+	if level_id >= 13 and count > 24:
+		deep_start = clampi(int(float(count) * 0.78), top_count + 1, count)
+
+	# Второй слой. Товары распределяются под верхними стопками циклически.
+	for i in range(top_count, deep_start):
+		var anchor_index := (i - top_count) % top_count
+		var cell: Vector2i = positions[anchor_index]
+		positions[i] = cell
 		layers[i] = 1
+		var previous_index: int = int(last_at_cell[cell])
+		blockers_map[i] = [previous_index]
+		last_at_cell[cell] = i
 
-	# Блокируем: каждый нижний товар блокируется 1–2 верхними,
-	# которые стоят на той же или соседней клетке по индексу сетки
-	for i in range(top_count, n):
-		var my_col = i % cols
-		var my_row = i / cols
-		var candidates: Array[int] = []
-		for j in range(top_count):
-			var jc = j % cols
-			var jr = j / cols
-			# Тот же столбец/ряд или сосед — более «логичное» перекрытие
-			if abs(jc - my_col) <= 1 and abs(jr - my_row) <= 1:
-				candidates.append(j)
-		# Если рядом никого — берём любых из верхних
-		if candidates.is_empty():
-			for j in range(top_count):
-				candidates.append(j)
-		candidates.shuffle()
-		var num_b = 1
-		if level_id >= 8 and (i % 2 == 0):
-			num_b = 2
-		if level_id >= 13 and (i % 3 == 0):
-			num_b = mini(3, candidates.size())
-		num_b = mini(num_b, candidates.size())
-		var bl: Array = []
-		for k in range(num_b):
-			bl.append(candidates[k])
-		blockers_map[i] = bl
-
-	# С уровня 13 — третий слой
-	if level_id >= 13 and n > 24:
-		var deep_start = int(n * 0.78)
-		for i in range(deep_start, n):
+	# Третий слой. Он продолжает ту же стопку и открывается только после
+	# удаления непосредственно лежащего над ним товара второго слоя.
+	if deep_start < count:
+		var middle_count := deep_start - top_count
+		for i in range(deep_start, count):
+			var middle_index := top_count + ((i - deep_start) % middle_count)
+			var cell: Vector2i = positions[middle_index]
+			positions[i] = cell
 			layers[i] = 2
-			var deep_bl: Array = []
-			# Блокируется товарами layer 1
-			var mid: Array[int] = []
-			for j in range(top_count, deep_start):
-				mid.append(j)
-			mid.shuffle()
-			for k in range(mini(2, mid.size())):
-				deep_bl.append(mid[k])
-			# + один верхний
-			if top_count > 0:
-				deep_bl.append(randi() % top_count)
-			blockers_map[i] = deep_bl
+			var previous_index: int = int(last_at_cell[cell])
+			blockers_map[i] = [previous_index]
+			last_at_cell[cell] = i
 
-	return LevelDataScript.new(level_id, products, cols, layers, blockers_map, time_limit)
+	return LevelDataScript.new(level_id, product_ids, cols, layers, blockers_map, time_limit, positions)
 
 func get_level(level_num: int) -> LevelData:
 	if levels.is_empty():

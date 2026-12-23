@@ -8,12 +8,24 @@
 
 config_version=5
 
+[android]
+
+package/unique_name="com.yourstudio.shelfsort"
+package/name="Shelf Sort"
+package/signed=true
+version/code=1
+version/name="1.0.0"
+
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="Shelf Sort"
 config/description="Organize. Sort. Clear the shelves."
 run/main_scene="res://scenes/main/main.tscn"
-config/features=PackedStringArray("4.3", "Mobile")
+config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/icons/icon.png"
 
 [autoload]
@@ -42,11 +54,3 @@ pointing/emulate_touch_from_mouse=true
 
 renderer/rendering_method="mobile"
 textures/vram_compression/import_etc2_astc=true
-
-[android]
-
-package/unique_name="com.yourstudio.shelfsort"
-package/name="Shelf Sort"
-package/signed=true
-version/code=1
-version/name="1.0.0"
