@@ -16,15 +16,18 @@ var history: Array = []  # list of product_id strings
 func _ready() -> void:
 	for i in range(MAX_SLOTS):
 		var slot = Panel.new()
-		slot.custom_minimum_size = Vector2(72, 72)
+		slot.custom_minimum_size = Vector2(78, 78)
 		var style = StyleBoxFlat.new()
-		style.bg_color = Color(0.92, 0.92, 0.95, 0.95)
-		style.set_corner_radius_all(14)
-		style.border_width_left = 2
-		style.border_width_top = 2
-		style.border_width_right = 2
-		style.border_width_bottom = 2
-		style.border_color = Color(0.6, 0.6, 0.7)
+		style.bg_color = Color(0.97, 0.98, 1.0, 1.0)
+		style.set_corner_radius_all(16)
+		style.border_width_left = 3
+		style.border_width_top = 3
+		style.border_width_right = 3
+		style.border_width_bottom = 3
+		style.border_color = Color(0.35, 0.5, 0.7, 0.85)
+		style.shadow_size = 4
+		style.shadow_offset = Vector2(0, 2)
+		style.shadow_color = Color(0, 0, 0, 0.18)
 		slot.add_theme_stylebox_override("panel", style)
 		slots_container.add_child(slot)
 

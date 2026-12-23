@@ -47,6 +47,22 @@ func _spawn_products() -> void:
 	var start_x := maxf(4.0, (area_w - (cols * cell_size + (cols - 1) * spacing)) / 2.0)
 	var start_y := 8.0
 
+	# Полки под рядами
+	for r in range(rows):
+		var shelf := Panel.new()
+		var shelf_style := StyleBoxFlat.new()
+		shelf_style.bg_color = Color(0.72, 0.52, 0.32, 1.0)
+		shelf_style.set_corner_radius_all(6)
+		shelf_style.border_width_top = 3
+		shelf_style.border_color = Color(0.85, 0.68, 0.45, 1.0)
+		shelf.add_theme_stylebox_override("panel", shelf_style)
+		shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shelf.z_index = 0
+		var shelf_w := cols * cell_size + (cols - 1) * spacing + 16.0
+		shelf.position = Vector2(start_x - 8.0, start_y + r * (cell_size + spacing) + cell_size - 6.0)
+		shelf.size = Vector2(shelf_w, 14.0)
+		add_child(shelf)
+
 	# Считаем глубину каждого товара внутри конкретной стопки.
 	# Первый товар в координате — самый верхний, последующие лежат ниже.
 	var stack_depths: Array[int] = []

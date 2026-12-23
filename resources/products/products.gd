@@ -8,9 +8,9 @@ static func _static_init() -> void:
 
 static func _register_all() -> void:
 	catalog.clear()
-	_add("milk", "Молоко", Color("#F5F5DC"), "🥛")
+	_add("milk", "Молоко", Color("#E8F4FC"), "🥛")
 	_add("apple", "Яблоко", Color("#FF6B6B"), "🍎")
-	_add("bread", "Хлеб", Color("#D2691E"), "🍞")
+	_add("bread", "Хлеб", Color("#E8C07A"), "🍞")
 	_add("juice", "Сок", Color("#FFA500"), "🧃")
 	_add("cookie", "Печенье", Color("#DEB887"), "🍪")
 	_add("cheese", "Сыр", Color("#FFD700"), "🧀")
@@ -26,7 +26,8 @@ static func _register_all() -> void:
 	_add("onion", "Лук", Color("#DDA0DD"), "🧅")
 
 static func _add(id: String, name: String, color: Color, emoji: String) -> void:
-	var data := ProductData.new(id, name, color, emoji)
+	var tex := "res://assets/textures/products/%s.png" % id
+	var data := ProductData.new(id, name, color, emoji, tex)
 	catalog[id] = data
 
 static func get_product(id: String) -> ProductData:

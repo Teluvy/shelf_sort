@@ -1,6 +1,6 @@
 extends Control
 
-@onready var coins_label: Label = $VBox/CoinsLabel
+@onready var coins_label: Label = $VBox/CoinsPanel/CoinsLabel
 @onready var play_btn: Button = $VBox/PlayButton
 @onready var level_label: Label = $VBox/LevelInfo
 @onready var settings_btn: Button = $VBox/SettingsButton

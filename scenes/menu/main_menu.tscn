@@ -18,7 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.95, 0.97, 1, 1)
+color = Color(0.88, 0.93, 0.98, 1)
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -27,56 +27,61 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -220.0
-offset_right = 180.0
-offset_bottom = 220.0
+offset_left = -190.0
+offset_top = -260.0
+offset_right = 190.0
+offset_bottom = 260.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
-theme_override_colors/font_color = Color(0.2, 0.35, 0.55, 1)
+theme_override_colors/font_color = Color(0.12, 0.28, 0.48, 1)
+theme_override_font_sizes/font_size = 52
 text = "SHELF SORT"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.42, 0.52, 1)
 theme_override_font_sizes/font_size = 18
-theme_override_colors/font_color = Color(0.4, 0.45, 0.5, 1)
 text = "Организуй • Сортируй • Освобождай"
 horizontal_alignment = 1
 
 [node name="Spacer1" type="Control" parent="VBox"]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="CoinsLabel" type="Label" parent="VBox"]
+[node name="CoinsPanel" type="PanelContainer" parent="VBox"]
 layout_mode = 2
+
+[node name="CoinsLabel" type="Label" parent="VBox/CoinsPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.15, 0.25, 0.4, 1)
 theme_override_font_sizes/font_size = 26
 text = "⭐ 100 монет"
 horizontal_alignment = 1
 
 [node name="LevelInfo" type="Label" parent="VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.3, 0.45, 1)
 theme_override_font_sizes/font_size = 20
 text = "Уровень 1 / 20"
 horizontal_alignment = 1
 
 [node name="Spacer2" type="Control" parent="VBox"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
 [node name="PlayButton" type="Button" parent="VBox"]
-custom_minimum_size = Vector2(0, 70)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "▶  Играть"
 
 [node name="SettingsButton" type="Button" parent="VBox"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "🔊 Звук: Вкл"

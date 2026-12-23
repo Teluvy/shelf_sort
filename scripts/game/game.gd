@@ -1,19 +1,19 @@
 extends Control
 
 @onready var board: BoardManager = $VBox/BoardArea/Board
-@onready var tray: TrayManager = $VBox/TrayArea/Tray
-@onready var level_label: Label = $VBox/Header/LevelLabel
-@onready var coins_label: Label = $VBox/Header/CoinsLabel
-@onready var timer_label: Label = $VBox/Header/TimerLabel
+@onready var tray: TrayManager = $VBox/TrayArea/TrayMargin/Tray
+@onready var level_label: Label = $VBox/Header/HeaderRow/LevelBadge/LevelLabel
+@onready var coins_label: Label = $VBox/Header/HeaderRow/CoinsBadge/CoinsLabel
+@onready var timer_label: Label = $VBox/Header/HeaderRow/TimerLabel
 @onready var undo_btn: Button = $VBox/Controls/UndoButton
 @onready var hint_btn: Button = $VBox/Controls/HintButton
-@onready var pause_btn: Button = $VBox/Header/PauseButton
+@onready var pause_btn: Button = $VBox/Header/HeaderRow/PauseButton
 @onready var win_panel: Panel = $WinPanel
 @onready var lose_panel: Panel = $LosePanel
 @onready var win_coins_label: Label = $WinPanel/VBox/CoinsReward
 @onready var lose_reason_label: Label = $LosePanel/VBox/ReasonLabel
 @onready var status_label: Label = $VBox/StatusLabel
-@onready var tray_count_label: Label = $VBox/TrayArea/Tray/TrayTitle
+@onready var tray_count_label: Label = $VBox/TrayArea/TrayMargin/Tray/TrayTitle
 
 var free_undos: int = 1
 var is_busy: bool = false
