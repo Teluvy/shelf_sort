@@ -18,14 +18,14 @@ func _ready() -> void:
 		var slot = Panel.new()
 		slot.custom_minimum_size = Vector2(78, 78)
 		var style = StyleBoxFlat.new()
-		style.bg_color = Color(0.97, 0.98, 1.0, 1.0)
-		style.set_corner_radius_all(16)
+		style.bg_color = Color("#fffaf0")
+		style.set_corner_radius_all(15)
 		style.border_width_left = 3
 		style.border_width_top = 3
 		style.border_width_right = 3
 		style.border_width_bottom = 3
-		style.border_color = Color(0.35, 0.5, 0.7, 0.85)
-		style.shadow_size = 4
+		style.border_color = Color("#e5cda8")
+		style.shadow_size = 3
 		style.shadow_offset = Vector2(0, 2)
 		style.shadow_color = Color(0, 0, 0, 0.18)
 		slot.add_theme_stylebox_override("panel", style)

@@ -1,23 +1,11 @@
-# SHELF SORT v1.2 — Visual Update
+# SHELF SORT — Reference Visual Rework
 
-Казуальная головоломка Triple Match / Sort.
-
-## Визуальные изменения 1.2
-
-- Собственные спрайты товаров (16 типов) вместо emoji
-- Светлые карточки товаров с тенью и цветной обводкой
-- Деревянные полки под рядами товаров
-- Верхняя панель: тёмный контрастный header, белый текст уровня, жёлтые монеты
-- Лоток: заметные ячейки с тенью и синей обводкой
-- Единый casual-стиль супермаркета
+## Изменения
+- Товары без белых квадратных подложек, прозрачный фон, индивидуальные пропорции
+- Единый деревянный стеллаж с боковыми колонками и разноразмерными отсеками
+- Layouts: ref_small / ref_medium / ref_dense (ближе к референсу)
+- Глубина layer 0/1/2 + blockers
+- Механика троек / лотка / уровней сохранена
 
 ## Запуск
-
-Godot 4.2+ → Import → папка `shelf-sort` → F5
-
-## Товары
-
-milk, apple, bread, juice, cookie, cheese, banana, can,
-egg, tomato, carrot, grape, fish, meat, pepper, onion
-
-Спрайты: `assets/textures/products/*.png`
+Godot 4.2+ → Import → shelf-sort → F5

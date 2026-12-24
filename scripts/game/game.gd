@@ -22,6 +22,7 @@ var has_timer: bool = false
 var level_finished: bool = false
 
 func _ready() -> void:
+	_apply_visuals()
 	win_panel.visible = false
 	lose_panel.visible = false
 
@@ -43,6 +44,57 @@ func _ready() -> void:
 	GameManager.coins_changed.connect(func(_a): _update_ui())
 
 	_load_level()
+
+
+func _apply_visuals() -> void:
+	$Background.color = Color("#f4e8d5")
+	$VBox.add_theme_constant_override("separation", 12)
+	var header: PanelContainer = $VBox/Header
+	header.add_theme_stylebox_override("panel", VisualStyle.panel(Color("#6d4935"), Color("#593a2b"), 22))
+	level_label.add_theme_color_override("font_color", Color("#fff4df"))
+	coins_label.add_theme_color_override("font_color", Color("#ffdc86"))
+	level_label.add_theme_font_size_override("font_size", 24)
+	coins_label.add_theme_font_size_override("font_size", 22)
+	pause_btn.custom_minimum_size = Vector2(58, 54)
+	VisualStyle.style_button(pause_btn)
+	pause_btn.text = "Ⅱ"
+	status_label.add_theme_color_override("font_color", Color("#54835d"))
+	status_label.add_theme_font_size_override("font_size", 20)
+	var tray_panel: PanelContainer = $VBox/TrayArea
+	tray_panel.add_theme_stylebox_override("panel", VisualStyle.panel(Color("#fff7e9"), Color("#e5c99f"), 24))
+	tray_count_label.add_theme_color_override("font_color", Color("#76543b"))
+	tray_count_label.add_theme_font_size_override("font_size", 18)
+	VisualStyle.style_button(undo_btn)
+	VisualStyle.style_button(hint_btn, true)
+	undo_btn.custom_minimum_size = Vector2(170, 62)
+	hint_btn.custom_minimum_size = Vector2(190, 62)
+	_style_result_panel(win_panel, Color("#fff4dc"), Color("#e5bd70"))
+	_style_result_panel(lose_panel, Color("#fff0e8"), Color("#e6b09c"))
+
+func _style_result_panel(panel: Panel, fill: Color, border: Color) -> void:
+	var shade: ColorRect = panel.get_child(0)
+	shade.color = Color(0.20, 0.13, 0.09, 0.68)
+	var card: Panel = Panel.new()
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	card.offset_left = -255
+	card.offset_top = -210
+	card.offset_right = 255
+	card.offset_bottom = 210
+	card.add_theme_stylebox_override("panel", VisualStyle.panel(fill, border, 30))
+	panel.add_child(card)
+	var content: VBoxContainer = panel.get_node("VBox")
+	content.set_anchors_preset(Control.PRESET_CENTER)
+	content.offset_left = -220
+	content.offset_top = -145
+	content.offset_right = 220
+	content.offset_bottom = 145
+	for child in content.get_children():
+		if child is Label:
+			child.add_theme_color_override("font_color", VisualStyle.INK)
+			child.add_theme_font_size_override("font_size", 26 if child.name == "Title" else 21)
+		elif child is Button:
+			VisualStyle.style_button(child, child.name == "NextButton" or child.name == "RetryButton")
+			child.custom_minimum_size.y = 58
 
 func _process(delta: float) -> void:
 	if not has_timer or level_finished:

@@ -1,9 +1,88 @@
 extends Node
 
 const LevelDataScript = preload("res://resources/levels/level_data.gd")
+const ShowcaseDataScript = preload("res://resources/levels/showcase_data.gd")
 const ProductsScript = preload("res://resources/products/products.gd")
 
 var levels: Array = []
+
+## Layouts в unit-ячейках. Боковые колонки + центр как на референсе.
+const LAYOUTS := {
+	# 5 wide x 6 tall units
+	"ref_small": [
+		{"kind": "narrow", "pos": Vector2i(0, 0), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(1, 0), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(2, 0), "span": Vector2i(2, 1)},
+		{"kind": "square", "pos": Vector2i(4, 0), "span": Vector2i(1, 1)},
+		{"kind": "narrow", "pos": Vector2i(5, 0), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(1, 1), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(2, 1), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(3, 1), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(4, 1), "span": Vector2i(1, 1)},
+		{"kind": "narrow", "pos": Vector2i(0, 2), "span": Vector2i(1, 2)},
+		{"kind": "wide", "pos": Vector2i(1, 2), "span": Vector2i(2, 1)},
+		{"kind": "wide", "pos": Vector2i(3, 2), "span": Vector2i(2, 1)},
+		{"kind": "narrow", "pos": Vector2i(5, 2), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(1, 3), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(2, 3), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(3, 3), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(4, 3), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(0, 4), "span": Vector2i(2, 1)},
+		{"kind": "large", "pos": Vector2i(2, 4), "span": Vector2i(2, 2)},
+		{"kind": "wide", "pos": Vector2i(4, 4), "span": Vector2i(2, 1)},
+		{"kind": "square", "pos": Vector2i(0, 5), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(1, 5), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(4, 5), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(5, 5), "span": Vector2i(1, 1)},
+	],
+	"ref_medium": [
+		{"kind": "narrow", "pos": Vector2i(0, 0), "span": Vector2i(1, 3)},
+		{"kind": "square", "pos": Vector2i(1, 0), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(2, 0), "span": Vector2i(2, 1)},
+		{"kind": "square", "pos": Vector2i(4, 0), "span": Vector2i(1, 1)},
+		{"kind": "narrow", "pos": Vector2i(5, 0), "span": Vector2i(1, 3)},
+		{"kind": "square", "pos": Vector2i(1, 1), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(2, 1), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(3, 1), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(4, 1), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(1, 2), "span": Vector2i(2, 1)},
+		{"kind": "wide", "pos": Vector2i(3, 2), "span": Vector2i(2, 1)},
+		{"kind": "narrow", "pos": Vector2i(0, 3), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(1, 3), "span": Vector2i(1, 1)},
+		{"kind": "large", "pos": Vector2i(2, 3), "span": Vector2i(2, 2)},
+		{"kind": "square", "pos": Vector2i(4, 3), "span": Vector2i(1, 1)},
+		{"kind": "narrow", "pos": Vector2i(5, 3), "span": Vector2i(1, 2)},
+		{"kind": "wide", "pos": Vector2i(1, 4), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(4, 4), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(0, 5), "span": Vector2i(3, 1)},
+		{"kind": "wide", "pos": Vector2i(3, 5), "span": Vector2i(3, 1)},
+	],
+	"ref_dense": [
+		{"kind": "narrow", "pos": Vector2i(0, 0), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(1, 0), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(2, 0), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(3, 0), "span": Vector2i(2, 1)},
+		{"kind": "narrow", "pos": Vector2i(5, 0), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(1, 1), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(2, 1), "span": Vector2i(2, 1)},
+		{"kind": "square", "pos": Vector2i(4, 1), "span": Vector2i(1, 1)},
+		{"kind": "narrow", "pos": Vector2i(0, 2), "span": Vector2i(1, 2)},
+		{"kind": "wide", "pos": Vector2i(1, 2), "span": Vector2i(2, 1)},
+		{"kind": "square", "pos": Vector2i(3, 2), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(4, 2), "span": Vector2i(1, 1)},
+		{"kind": "narrow", "pos": Vector2i(5, 2), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(1, 3), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(2, 3), "span": Vector2i(1, 1)},
+		{"kind": "wide", "pos": Vector2i(3, 3), "span": Vector2i(2, 1)},
+		{"kind": "tall", "pos": Vector2i(0, 4), "span": Vector2i(1, 2)},
+		{"kind": "large", "pos": Vector2i(1, 4), "span": Vector2i(2, 2)},
+		{"kind": "square", "pos": Vector2i(3, 4), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(4, 4), "span": Vector2i(1, 1)},
+		{"kind": "tall", "pos": Vector2i(5, 4), "span": Vector2i(1, 2)},
+		{"kind": "square", "pos": Vector2i(3, 5), "span": Vector2i(1, 1)},
+		{"kind": "square", "pos": Vector2i(4, 5), "span": Vector2i(1, 1)},
+	],
+}
 
 func _ready() -> void:
 	_build_levels()
@@ -11,36 +90,26 @@ func _ready() -> void:
 func _build_levels() -> void:
 	levels.clear()
 	var all_ids = ProductsScript.get_all_ids()
-
-	# 1 — обучение, всё открыто
-	levels.append(_make_level(1, _pick(all_ids, 5), 15, 5, 0.0, 0.0))
-	# 2 — уже небольшое перекрытие
-	levels.append(_make_level(2, _pick(all_ids, 5), 15, 5, 0.30, 0.0))
-	# 3 — чуть больше
-	levels.append(_make_level(3, _pick(all_ids, 6), 18, 5, 0.35, 0.0))
-
-	# 4–7
-	levels.append(_make_level(4, _pick(all_ids, 7), 21, 5, 0.40, 0.0))
-	levels.append(_make_level(5, _pick(all_ids, 7), 21, 5, 0.45, 0.0))
-	levels.append(_make_level(6, _pick(all_ids, 8), 24, 5, 0.45, 0.0))
-	levels.append(_make_level(7, _pick(all_ids, 8), 24, 5, 0.50, 0.0))
-
-	# 8–12
-	levels.append(_make_level(8, _pick(all_ids, 8), 27, 5, 0.50, 0.0))
-	levels.append(_make_level(9, _pick(all_ids, 9), 27, 5, 0.55, 0.0))
-	levels.append(_make_level(10, _pick(all_ids, 9), 30, 5, 0.55, 0.0))
-	levels.append(_make_level(11, _pick(all_ids, 10), 30, 5, 0.55, 0.0))
-	levels.append(_make_level(12, _pick(all_ids, 10), 30, 6, 0.60, 0.0))
-
-	# 13–20
-	levels.append(_make_level(13, _pick(all_ids, 10), 33, 6, 0.55, 0.0))
-	levels.append(_make_level(14, _pick(all_ids, 11), 33, 6, 0.60, 120.0))
-	levels.append(_make_level(15, _pick(all_ids, 11), 36, 6, 0.60, 0.0))
-	levels.append(_make_level(16, _pick(all_ids, 12), 36, 6, 0.60, 110.0))
-	levels.append(_make_level(17, _pick(all_ids, 12), 39, 6, 0.65, 0.0))
-	levels.append(_make_level(18, _pick(all_ids, 13), 39, 6, 0.65, 100.0))
-	levels.append(_make_level(19, _pick(all_ids, 14), 42, 6, 0.65, 0.0))
-	levels.append(_make_level(20, _pick(all_ids, 14), 42, 6, 0.70, 90.0))
+	levels.append(_compose(1, _pick(all_ids, 5), 15, "ref_small", 0.15, 0.0))
+	levels.append(_compose(2, _pick(all_ids, 5), 18, "ref_small", 0.25, 0.0))
+	levels.append(_compose(3, _pick(all_ids, 6), 21, "ref_small", 0.30, 0.0))
+	levels.append(_compose(4, _pick(all_ids, 7), 24, "ref_medium", 0.35, 0.0))
+	levels.append(_compose(5, _pick(all_ids, 7), 24, "ref_medium", 0.40, 0.0))
+	levels.append(_compose(6, _pick(all_ids, 8), 27, "ref_medium", 0.42, 0.0))
+	levels.append(_compose(7, _pick(all_ids, 8), 27, "ref_medium", 0.45, 0.0))
+	levels.append(_compose(8, _pick(all_ids, 9), 30, "ref_dense", 0.48, 0.0))
+	levels.append(_compose(9, _pick(all_ids, 9), 30, "ref_dense", 0.50, 0.0))
+	levels.append(_compose(10, _pick(all_ids, 10), 33, "ref_dense", 0.52, 0.0))
+	levels.append(_compose(11, _pick(all_ids, 10), 33, "ref_dense", 0.55, 0.0))
+	levels.append(_compose(12, _pick(all_ids, 10), 36, "ref_dense", 0.55, 0.0))
+	levels.append(_compose(13, _pick(all_ids, 11), 36, "ref_dense", 0.58, 0.0))
+	levels.append(_compose(14, _pick(all_ids, 11), 36, "ref_dense", 0.58, 120.0))
+	levels.append(_compose(15, _pick(all_ids, 12), 39, "ref_dense", 0.60, 0.0))
+	levels.append(_compose(16, _pick(all_ids, 12), 39, "ref_dense", 0.60, 110.0))
+	levels.append(_compose(17, _pick(all_ids, 13), 42, "ref_dense", 0.62, 0.0))
+	levels.append(_compose(18, _pick(all_ids, 13), 42, "ref_dense", 0.65, 100.0))
+	levels.append(_compose(19, _pick(all_ids, 14), 42, "ref_dense", 0.65, 0.0))
+	levels.append(_compose(20, _pick(all_ids, 14), 45, "ref_dense", 0.68, 90.0))
 
 func _pick(all: Array[String], count: int) -> Array[String]:
 	var copy: Array[String] = []
@@ -56,94 +125,93 @@ func _build_multiples(types: Array[String], total: int) -> Array[String]:
 	if types.is_empty():
 		return []
 	var products: Array[String] = []
-	var per_type = total / types.size()
-	per_type = (per_type / 3) * 3
-	if per_type < 3:
-		per_type = 3
+	var per_type = maxi(3, (total / types.size() / 3) * 3)
 	for t in types:
 		for j in range(per_type):
 			products.append(t)
-	# Добиваем до total, кратно 3
-	var guard = 0
-	while products.size() < total and guard < 100:
+	while products.size() < total:
 		products.append(types[products.size() % types.size()])
-		guard += 1
 	while products.size() % 3 != 0:
 		products.append(types[0])
-	# Если сильно больше — убираем тройками
 	while products.size() > total + 2:
 		products.pop_back()
-		if products.size() % 3 != 0:
-			products.pop_back()
-			products.pop_back()
-		else:
-			break
 	return products
 
-## cover_ratio: доля товаров, которые должны находиться под другими товарами.
-## Товары с одинаковой координатой образуют настоящую визуальную стопку.
-func _make_level(
-	level_id: int,
-	types: Array[String],
-	total: int,
-	cols: int,
-	cover_ratio: float,
-	time_limit: float
-) -> LevelData:
-	var product_ids := _build_multiples(types, total)
-	product_ids.shuffle()
-	var count := product_ids.size()
+func _capacity(kind: String, span: Vector2i) -> int:
+	var area := maxi(1, span.x * span.y)
+	match kind:
+		"large":
+			return area * 3
+		"wide", "deep":
+			return maxi(4, area * 3)
+		"tall", "narrow":
+			return maxi(3, area * 2 + 1)
+		_:
+			return maxi(3, area * 2 + 1)
 
+func _compose(level_id: int, types: Array[String], total: int, layout_name: String, cover_ratio: float, time_limit: float) -> LevelData:
+	var products := _build_multiples(types, total)
+	products.shuffle()
+	var layout: Array = LAYOUTS.get(layout_name, LAYOUTS["ref_small"])
+	var showcases: Array = []
 	var layers: Array[int] = []
+	var blockers: Array = []
 	var positions: Array[Vector2i] = []
-	var blockers_map: Array = []
-	for i in range(count):
+	var product_ids: Array[String] = []
+	var cursor := 0
+	for si in range(layout.size()):
+		if cursor >= products.size():
+			break
+		var cell: Dictionary = layout[si]
+		var kind: String = str(cell.kind)
+		var pos: Vector2i = cell.pos
+		var span: Vector2i = cell.span
+		var cap := _capacity(kind, span)
+		var remaining := products.size() - cursor
+		var left := layout.size() - si - 1
+		var take := mini(cap, remaining)
+		if left > 0:
+			take = mini(take, maxi(2, remaining - left * 2))
+		take = maxi(1, take)
+		var slot_items: Array = []
+		var start_idx := product_ids.size()
+		for j in range(take):
+			if cursor >= products.size():
+				break
+			var pid: String = products[cursor]
+			cursor += 1
+			product_ids.append(pid)
+			var local_layer := 0
+			if cover_ratio > 0.0 and j >= int(take * (1.0 - cover_ratio)):
+				local_layer = 1
+			if cover_ratio > 0.5 and j >= int(take * 0.8):
+				local_layer = 2
+			layers.append(local_layer)
+			slot_items.append({"id": pid, "layer": local_layer, "slot": j, "global_index": start_idx + j})
+			positions.append(pos)
+		for j in range(slot_items.size()):
+			var bl: Array = []
+			var my_layer: int = int(slot_items[j].layer)
+			if my_layer > 0:
+				for k in range(slot_items.size()):
+					if int(slot_items[k].layer) < my_layer:
+						bl.append(int(slot_items[k].global_index))
+				if bl.size() > 3:
+					bl = bl.slice(0, 3)
+			blockers.append(bl)
+		var sc = ShowcaseDataScript.new(kind, pos, slot_items, Color(0.86, 0.70, 0.48), span)
+		showcases.append(sc)
+	while cursor < products.size():
+		var pid2: String = products[cursor]
+		cursor += 1
+		var gidx := product_ids.size()
+		product_ids.append(pid2)
 		layers.append(0)
-		positions.append(Vector2i(i % cols, int(i / cols)))
-		blockers_map.append([])
-
-	if cover_ratio <= 0.0 or count <= 0:
-		return LevelDataScript.new(level_id, product_ids, cols, layers, blockers_map, time_limit, positions)
-
-	# Число независимых верхних стопок. Остальные товары будут уложены
-	# под ними по тем же координатам, а не в соседние клетки сетки.
-	var top_count := int(float(count) * (1.0 - cover_ratio))
-	top_count = clampi(top_count, mini(6, count), maxi(1, count - 1))
-
-	# Для каждой координаты запоминаем последний (самый верхний на данный
-	# момент) товар. Следующий товар в этой стопке будет заблокирован им.
-	var last_at_cell: Dictionary = {}
-	for i in range(top_count):
-		last_at_cell[positions[i]] = i
-
-	var deep_start := count
-	if level_id >= 13 and count > 24:
-		deep_start = clampi(int(float(count) * 0.78), top_count + 1, count)
-
-	# Второй слой. Товары распределяются под верхними стопками циклически.
-	for i in range(top_count, deep_start):
-		var anchor_index := (i - top_count) % top_count
-		var cell: Vector2i = positions[anchor_index]
-		positions[i] = cell
-		layers[i] = 1
-		var previous_index: int = int(last_at_cell[cell])
-		blockers_map[i] = [previous_index]
-		last_at_cell[cell] = i
-
-	# Третий слой. Он продолжает ту же стопку и открывается только после
-	# удаления непосредственно лежащего над ним товара второго слоя.
-	if deep_start < count:
-		var middle_count := deep_start - top_count
-		for i in range(deep_start, count):
-			var middle_index := top_count + ((i - deep_start) % middle_count)
-			var cell: Vector2i = positions[middle_index]
-			positions[i] = cell
-			layers[i] = 2
-			var previous_index: int = int(last_at_cell[cell])
-			blockers_map[i] = [previous_index]
-			last_at_cell[cell] = i
-
-	return LevelDataScript.new(level_id, product_ids, cols, layers, blockers_map, time_limit, positions)
+		positions.append(Vector2i(0, 0))
+		blockers.append([])
+		if showcases.size() > 0:
+			showcases[showcases.size() - 1].slots.append({"id": pid2, "layer": 0, "slot": 99, "global_index": gidx})
+	return LevelDataScript.new(level_id, product_ids, 6, layers, blockers, time_limit, positions, showcases)
 
 func get_level(level_num: int) -> LevelData:
 	if levels.is_empty():

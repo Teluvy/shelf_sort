@@ -13,37 +13,17 @@ var layer: int = 0
 var blockers: Array = []
 var is_available: bool = true
 var is_removed: bool = false
+var base_scale: float = 1.0
 
-@onready var panel: Panel = $Panel
-@onready var icon: TextureRect = $Panel/Icon
-@onready var label: Label = $Panel/Label
-@onready var lock_overlay: ColorRect = $Panel/LockOverlay
-
-var _style: StyleBoxFlat
-
-func _ensure_style() -> void:
-	if _style != null:
-		return
-	_style = StyleBoxFlat.new()
-	_style.set_corner_radius_all(18)
-	_style.shadow_size = 6
-	_style.shadow_offset = Vector2(2, 4)
-	_style.shadow_color = Color(0.0, 0.0, 0.0, 0.28)
-	_style.border_width_left = 2
-	_style.border_width_top = 2
-	_style.border_width_right = 2
-	_style.border_width_bottom = 2
-	_style.border_color = Color(1, 1, 1, 0.55)
-	if is_node_ready() and panel != null:
-		panel.add_theme_stylebox_override("panel", _style)
+@onready var icon: TextureRect = $Icon
+@onready var lock_overlay: ColorRect = $LockOverlay
+@onready var shadow: ColorRect = $Shadow
 
 func _ready() -> void:
-	_ensure_style()
-	if panel:
-		panel.add_theme_stylebox_override("panel", _style)
+	if shadow:
+		shadow.visible = false
 	gui_input.connect(_on_gui_input)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	custom_minimum_size = Vector2(80, 80)
 	if data != null:
 		_update_visuals()
 
@@ -55,7 +35,19 @@ func setup(id: String, locked: bool = false, pos: Vector2i = Vector2i.ZERO, p_la
 	grid_pos = pos
 	layer = p_layer
 	blockers.clear()
-	_update_visuals()
+	if is_node_ready():
+		_update_visuals()
+	else:
+		call_deferred("_update_visuals")
+
+func set_display_size(sz: Vector2) -> void:
+	custom_minimum_size = sz
+	size = sz
+	if shadow:
+		shadow.offset_left = sz.x * 0.08
+		shadow.offset_top = sz.y * 0.12
+		shadow.offset_right = sz.x * 0.92
+		shadow.offset_bottom = sz.y * 0.98
 
 func set_blockers(list: Array) -> void:
 	blockers = list
@@ -78,36 +70,24 @@ func recalc_availability() -> void:
 func _update_visuals() -> void:
 	if data == null:
 		return
-	_ensure_style()
-	# Светлая карточка + цветной акцент рамки
-	_style.bg_color = Color(1, 1, 1, 0.95)
-	_style.border_color = data.color.lightened(0.15)
 	if not is_node_ready():
+		# try apply when ready
 		return
 	var tex := data.get_texture()
 	if icon:
 		if tex:
 			icon.texture = tex
 			icon.visible = true
-			if label:
-				label.visible = false
 		else:
 			icon.visible = false
-			if label:
-				label.visible = true
-				label.text = data.emoji
-				label.add_theme_font_size_override("font_size", 36)
 	if lock_overlay:
 		lock_overlay.visible = is_locked
-		lock_overlay.color = Color(0.05, 0.08, 0.12, 0.52)
 	if is_locked:
-		modulate = Color(0.7, 0.72, 0.78, 1.0)
+		modulate = Color(0.76, 0.74, 0.71, 1.0)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_style.shadow_size = 2
 	else:
 		modulate = Color.WHITE
 		mouse_filter = Control.MOUSE_FILTER_STOP
-		_style.shadow_size = 6
 
 func mark_removed() -> void:
 	is_removed = true
@@ -138,7 +118,7 @@ func _press_effect() -> void:
 func play_match_animation(callback: Callable = Callable()) -> void:
 	var tw = create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(self, "scale", Vector2(1.25, 1.25), 0.12)
+	tw.tween_property(self, "scale", Vector2(1.2, 1.2), 0.12)
 	tw.tween_property(self, "modulate:a", 0.0, 0.22)
 	tw.chain().tween_callback(func():
 		if callback.is_valid():

@@ -9,6 +9,8 @@ extends Resource
 @export var columns: int = 4
 @export var rows: int = 4
 @export var time_limit: float = 0.0
+## Список ShowcaseData
+@export var showcases: Array = []
 
 func _init(
 	p_id: int = 1,
@@ -17,7 +19,8 @@ func _init(
 	p_layers: Array = [],
 	p_blockers: Array = [],
 	p_time: float = 0.0,
-	p_positions: Array = []
+	p_positions: Array = [],
+	p_showcases: Array = []
 ) -> void:
 	level_id = p_id
 	product_ids.clear()
@@ -33,6 +36,7 @@ func _init(
 		positions.append(Vector2i(p))
 	blockers_map = p_blockers.duplicate(true)
 	time_limit = p_time
+	showcases = p_showcases.duplicate(true)
 	ensure_layers()
 
 func ensure_layers() -> void:
