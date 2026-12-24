@@ -122,19 +122,20 @@ func _pick(all: Array[String], count: int) -> Array[String]:
 	return result
 
 func _build_multiples(types: Array[String], total: int) -> Array[String]:
+	# Каждый тип появляется строго тройками. Число товаров уровня
+	# округляем вниз до ближайшего числа, кратного трём.
 	if types.is_empty():
 		return []
+	var triple_count := maxi(1, int(total / 3))
+	var groups: Array[String] = []
+	for i in range(triple_count):
+		groups.append(types[i % types.size()])
+	groups.shuffle()
 	var products: Array[String] = []
-	var per_type = maxi(3, (total / types.size() / 3) * 3)
-	for t in types:
-		for j in range(per_type):
-			products.append(t)
-	while products.size() < total:
-		products.append(types[products.size() % types.size()])
-	while products.size() % 3 != 0:
-		products.append(types[0])
-	while products.size() > total + 2:
-		products.pop_back()
+	for id in groups:
+		products.append(id)
+		products.append(id)
+		products.append(id)
 	return products
 
 func _capacity(kind: String, span: Vector2i) -> int:

@@ -173,12 +173,12 @@ func _fill_compartment(compartment: Showcase, sc_data) -> void:
 			w = h * aspect
 		product.set_display_size(Vector2(w, h))
 
-		var jitter := Vector2(((i * 19) % 9) - 4.0, ((i * 11) % 7) - 3.0) * 0.35
-		var depth_off := Vector2(layer_val * 3.0, layer_val * 4.0)
 		var local := Vector2(
 			pad + col * slot_w + (slot_w - w) * 0.5,
-			pad + row * slot_h + (slot_h - h) * 0.65
-		) + depth_off + jitter
+			pad + row * slot_h + (slot_h - h) * 0.72
+		)
+		# Товары стоят ровно в своих ячейках: без случайного смещения и
+		# диагонального "парения". Слои различаются только доступностью/тоном.
 
 		compartment.add_product_node(product, local, layer_val)
 		product.selected.connect(_on_product_selected)

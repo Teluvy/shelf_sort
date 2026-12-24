@@ -82,6 +82,7 @@ func _style_result_panel(panel: Panel, fill: Color, border: Color) -> void:
 	card.offset_bottom = 210
 	card.add_theme_stylebox_override("panel", VisualStyle.panel(fill, border, 30))
 	panel.add_child(card)
+	panel.move_child(card, 1) # карточка должна быть между затемнением и содержимым
 	var content: VBoxContainer = panel.get_node("VBox")
 	content.set_anchors_preset(Control.PRESET_CENTER)
 	content.offset_left = -220
@@ -302,7 +303,11 @@ func _on_pause() -> void:
 
 func _on_next_level() -> void:
 	win_panel.visible = false
-	GameManager.start_level(GameManager.current_level_num)
+	var next_level := GameManager.current_level_num
+	if next_level > LevelManager.get_max_levels():
+		GameManager.go_to_menu()
+		return
+	GameManager.start_level(next_level)
 
 func _on_retry() -> void:
 	lose_panel.visible = false
